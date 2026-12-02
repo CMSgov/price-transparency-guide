@@ -8,7 +8,7 @@ Each of the following tables has various requirements for individual attribute d
 | ----- | ------- |
 | Yes | Must always be present. |
 | No | May be omitted. Where omission has a specific meaning, the Definition says so. |
-| Conditional | Required only under the condition stated in the Definition: when another field is present, or from a date set by the final rule. |
+| Conditional | Required only under the condition stated in the Definition: when another field is present or has a particular value, or from a date set by the final rule. |
 | One of | Include one field from a pair, but not both. The object's additional notes name the pair and say when to use each. |
 
 #### Allowed Amount File Root Level Object
@@ -42,13 +42,13 @@ The file is required for each market even when no item or service reaches the 11
 #### Attestation Object
 | Field | Name | Type | Definition | Required |
 | ----- | ---- | ---- | ---------- | -------- |
-| **statements** | Statements | Array | The attestation statement, word for word, once for each regulation the plans and coverage in this file are subject to. At least one statement; none may repeat. See [allowed attestation statement values](#allowed-attestation-statement-values). | Yes |
+| **statements** | Statements | Array | A unique list of one or more attestation statements, each word for word, one for each regulation the plans and coverage in this file are subject to. See [allowed attestation statement values](#allowed-attestation-statement-values). | Yes |
 | **attester** | Attester | Object | The official responsible for the attestation. See the [attester object](#attester-object). | Yes |
 
 #### Attester Object
 | Field | Name | Type | Definition | Required |
 | ----- | ---- | ---- | ---------- | -------- |
-| **name** | Name | String | The name of the senior official designated to oversee the encoding of true, accurate, and complete data. When another party attests on the plan's or issuer's behalf under a written agreement, this is that party's official. | Yes |
+| **name** | Name | String | The name of the chief executive officer, president, or senior official designated to oversee the encoding of true, accurate, and complete data. When another party attests on the plan's or issuer's behalf under a written agreement, this is that party's chief executive officer, president, or designated senior official. | Yes |
 | **title** | Title | String | The official's title. | Yes |
 | **organization** | Organization | String | The legal name of the organization the official belongs to. Populate it when that organization is not the reporting entity. | No |
 
