@@ -127,7 +127,7 @@
     },
     "attestation": {
       "type": "object",
-      "description": "The attestation required by 26 CFR 54.9815-2715A3(b)(1)(iv), 29 CFR 2590.715-2715A3(b)(1)(iv), and 45 CFR 147.212(b)(1)(iv) in every In-network Rate, Allowed Amount, Prescription Drug, Utilization, Table of Contents, and Taxonomy file. The root TXT file does not carry it. 'The date in the file' is last_updated_on.",
+      "description": "The attestation required by 26 CFR 54.9815-2715A3(b)(1)(iv), 29 CFR 2590.715-2715A3(b)(1)(iv), and 45 CFR 147.212(b)(1)(iv) in every In-network Rate, Allowed Amount, Prescription Drug, Utilization, Table of Contents, and Taxonomy file. 'The date in the file' is last_updated_on.",
       "properties": {
         "statements": {
           "description": "The attestation, verbatim, once for each regulation the plans and coverage in this file are subject to. The three Departments' regulations require the same statement differing only in the citation, and one file can cover plans under more than one of them, as with a third-party administrator's file aggregating private-employer and non-federal governmental plans.",
@@ -144,7 +144,7 @@
         },
         "attester": {
           "type": "object",
-          "description": "The senior official designated to oversee the encoding of true, accurate, and complete data.",
+          "description": "The chief executive officer, president, or senior official designated to oversee the encoding of true, accurate, and complete data, of the plan or issuer, or of the party attesting on its behalf under a written agreement.",
           "properties": {
             "name": {
               "description": "The official's name.",
@@ -258,7 +258,7 @@
       "additionalProperties": false
     },
     "npi_list": {
-      "description": "National Provider Identifiers. Omit this property entirely when contracting is at TIN level and NPIs are unavailable. Replaces the 0 sentinel used in v2.x.",
+      "description": "National Provider Identifiers, each a 10-digit string.",
       "type": "array",
       "items": {
         "type": "string",
