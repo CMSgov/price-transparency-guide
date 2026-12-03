@@ -166,11 +166,11 @@ describe "in network schema" do
       expect(schemer.valid?(edge_case_data)).to be_truthy
     end
 
-    it "accepts per diem negotiated_type" do
+    it "rejects per diem negotiated_type (a daily rate is rate_unit day)" do
       edge_case_data = valid_data.dup
       edge_case_data["in_network"][0]["negotiated_rates"][0]["negotiated_prices"][0]["negotiated_type"] = "per diem"
       edge_case_data["in_network"][0]["negotiated_rates"][0]["negotiated_prices"][0]["negotiated_rate"] = 5500.00
-      expect(schemer.valid?(edge_case_data)).to be_truthy
+      expect(schemer.valid?(edge_case_data)).to be_falsey
     end
 
     it "accepts derived negotiated_type" do
