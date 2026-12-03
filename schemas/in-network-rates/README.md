@@ -167,6 +167,13 @@ Each negotiated price is one rate for the item or service, with the claim type, 
 | ----- | ---- | ---- | ---------- | -------- |
 | **negotiated_type** | Negotiated Type | String | How the rate is expressed. See [allowed negotiated type values](#allowed-negotiated-type-values). | Yes |
 | **negotiated_rate** | Negotiated Rate | Number | The rate, as a dollar amount, or as a percentage when `negotiated_type` is `percentage`. See [additional notes concerning `negotiated_rate`](#additional-notes-concerning-negotiated_rate). | Yes |
+| **rate_unit** | Rate Unit | String | What one `negotiated_rate` pays for: one service, one billing unit, a stated quantity or length of time, one relative value unit, one day, one stay, one visit, or one episode. See [allowed rate unit values](#allowed-rate-unit-values) and [additional notes concerning `rate_unit`](#additional-notes-concerning-rate_unit). | Yes |
+| **unit_quantity** | Unit Quantity | Number | How much one `negotiated_rate` pays for, in `unit_of_measure`, greater than 0: for example `100` for a rate per 100 mg, or `15` for an anesthesia time unit of 15 minutes. A whole number when `rate_unit` is `episode`. Required when `rate_unit` is `quantity`, `time` or `episode`, or when `relative_value_scale` is `asa` or `cms_anesthesia`; not allowed otherwise. | Conditional |
+| **unit_of_measure** | Unit of Measure | String | The measure `unit_quantity` is stated in. Required whenever `unit_quantity` is present. See [allowed unit of measure values](#allowed-unit-of-measure-values). | Conditional |
+| **relative_value_scale** | Relative Value Scale | String | The relative value units or relative weights a `conversion_factor` rate multiplies. Required when `rate_unit` is `conversion_factor`; not allowed otherwise. See [allowed relative value scale values](#allowed-relative-value-scale-values). | Conditional |
+| **unit_range** | Unit Range | Object | The units of `rate_unit` this price applies to, for a rate that changes with the number of units, such as a daily rate that is lower after the third day. Allowed only when `rate_unit` is `day`, `billing_unit` or `time`. See the [unit range object](#unit-range-object) and [additional notes concerning tiered rates](#additional-notes-concerning-tiered-rates). | No |
+| **episode_start** | Episode Start | String | The event that starts the episode window. Required when `rate_unit` is `episode`; not allowed otherwise. See [allowed episode start values](#allowed-episode-start-values). | Conditional |
+| **excluded_codes** | Excluded Codes | Array | Codes billed during the visit, stay or episode that this rate does not cover; each is paid on its own rate. A unique list of one or more [billing code scope objects](#billing-code-scope-object). Allowed only when `rate_unit` is `encounter`, `stay` or `episode`. | No |
 | **billing_class** | Billing Class | String | The type of claim the rate applies to. See [allowed billing class values](#allowed-billing-class-values). | Yes |
 | **setting** | Setting | String | Whether the rate applies to inpatient or outpatient services. See [allowed setting values](#allowed-setting-values). | Yes |
 | **service_code** | Place of Service Codes | Array | A unique list of one or more [CMS place of service codes](https://www.cms.gov/Medicare/Coding/place-of-service-codes/Place_of_Service_Code_Set) the rate applies to. Required when `billing_class` is `professional` or `both` and `service_code_set_id` is not present. See [additional notes concerning `service_code` and `service_code_set_id`](#additional-notes-concerning-service_code-and-service_code_set_id). | Conditional |
@@ -174,10 +181,48 @@ Each negotiated price is one rate for the item or service, with the claim type, 
 | **billing_code_modifiers** | Billing Code Modifiers | Array | A unique list of one or more modifiers the rate depends on, as strings. A rate that differs by modifier is reported as a separate negotiated price. If the rate does not depend on a modifier, don't include `billing_code_modifiers`. An empty array (`[]`) or an empty string (`[""]`) is invalid. | No |
 | **expiration_date** | Expiration Date | String | The date the rate expires, in ISO 8601 format (YYYY-MM-DD). See [additional notes concerning `expiration_date`](#additional-notes-concerning-expiration_date). | Yes |
 | **payment_provision_ids** | Payment Provision IDs | Array | A unique list of one or more `provision_id` values for the [payment provisions](#payment-provision-object) that govern this rate. List only provisions whose `applies_to` is `referenced_rates`; a provision whose `applies_to` is `all_rates` governs every rate without being listed. | No |
-| **additional_information** | Additional Information | String | Terms of the rate that the other fields cannot express. | No |
+| **additional_information** | Additional Information | String | Terms of the rate that the other fields cannot express. Required when `rate_unit` is `episode` or `relative_value_scale` is `plan`, and when a code has more than one price that the other fields do not tell apart. See [additional notes concerning more than one price for a code](#additional-notes-concerning-more-than-one-price-for-a-code). | Conditional |
 
 ##### Additional Notes Concerning `negotiated_rate`
 For a `percentage` rate, enter the percentage as a whole number: 40.5% is `40.5`, not `0.405`.
+
+##### Additional Notes Concerning `rate_unit`
+`rate_unit` states what one `negotiated_rate` pays for, so that a reader can compute the payment for a claim. `negotiated_type` says how the rate was set; `rate_unit` says what it buys. Report the unit the contract pays by:
+
+| The contract pays | `rate_unit` | Payment for a claim |
+| ----------------- | ----------- | ------------------- |
+| A flat amount for the service, however many units are billed | `service` | `negotiated_rate` |
+| An amount for each unit as the billing code defines it, such as each 15 minutes for CPT 97110 or each 2.5 mg for HCPCS J9317 | `billing_unit` | `negotiated_rate` × units billed |
+| An amount for a stated quantity that differs from the code's own unit, such as each 100 mg of a drug billed per 1 mg | `quantity` | `negotiated_rate` × (quantity billed ÷ `unit_quantity`) |
+| An amount for a stated length of time or calendar period that differs from the code's own unit, such as each hour, or each month of an equipment rental | `time` | `negotiated_rate` × (time billed ÷ `unit_quantity`) |
+| A dollar amount per relative value unit (RVU) or relative weight, such as an anesthesia conversion factor | `conversion_factor` | `negotiated_rate` × the units on `relative_value_scale` |
+| An amount for each day of an inpatient stay or other daily service | `day` | `negotiated_rate` × days |
+| One amount for an inpatient stay (a case rate) | `stay` | `negotiated_rate` |
+| One amount for an outpatient visit, covering every item billed for the visit except `excluded_codes` | `encounter` | `negotiated_rate` |
+| One amount for an episode of care spanning a stated window | `episode` | `negotiated_rate` |
+
+- **One way to report each rate.** Use `billing_unit` when the contract's unit is the code's own unit. Use `quantity` or `time` only when the contract states a different unit. A per-15-minute rate for CPT 97110 is `billing_unit`, not `time` with 15 minutes.
+- **Codes with no unit in their description.** For a revenue code or other code whose descriptor states no unit, `billing_unit` means each unit reported on the claim line.
+- **Packages.** A vial, tablet, kit or package is `each`. A rate paid once for each administration of a drug, whatever the amount given, is `service`.
+- **Partial amounts.** For `quantity` and `time`, the payment is prorated: 250 mg billed against a rate per 100 mg pays 2.5 times the rate. If the contract rounds instead, say how in `additional_information`.
+- **Percentages.** A `percentage` rate applies to billed charges for the line (`service`), the visit (`encounter`) or the stay (`stay`). It cannot be used with other rate units.
+- **Settings.** A `stay` rate is `inpatient`; an `encounter` rate is `outpatient`.
+- **Anesthesia.** Report the dollar conversion factor with `rate_unit` `conversion_factor`, `relative_value_scale` `asa` or `cms_anesthesia`, and the length of one time unit in `unit_quantity` and `unit_of_measure` (usually 15 minutes). Do not report the conversion factor multiplied by the base units.
+- **Daily rates.** Earlier versions reported a daily rate with `negotiated_type` `per diem`. Report it with `rate_unit` `day` and the `negotiated_type` that says how the rate was set. A `time` rate may not equal one day (1 day, 24 hours or 1,440 minutes); use `day`.
+
+##### Additional Notes Concerning Tiered Rates
+When a rate changes with the number of units, such as a daily rate for days 1 and 2 and a lower rate from day 3, report each tier as its own negotiated price with a `unit_range`. Count days of the stay for `day`, units billed on the claim line for `billing_unit`, and periods since the first for `time` (for example, rental months). `start` and `end` are inclusive, `end` must not come before `start`, and the tiers for one code must not overlap. Omit `end` on the last tier.
+
+##### Additional Notes Concerning Encounters and Exclusions
+An `encounter` rate covers every item and service billed for the visit, including items with their own rates in this file, unless the item is listed in `excluded_codes`. A `stay` or `episode` rate may also list `excluded_codes`. Each excluded code is paid on its own rate. Use a range for a group of codes, such as `C1713`–`C1899` for implantable devices.
+
+##### Additional Notes Concerning Episodes
+An `episode` rate is one prospective price for the care in a window that starts at `episode_start` and lasts `unit_quantity` `unit_of_measure`, often across several claims and providers. It differs from a bundle billed once: a bundle (`negotiation_arrangement` `bundle`) lists what is included, and an episode also states how long the window is and what starts it. An episode is reported only on an item whose `negotiation_arrangement` is `bundle`, with the included codes in `bundled_codes`. `additional_information` must describe the episode: the providers covered, exclusions, and how readmissions are handled.
+
+The surgeon's global surgical package (for example, 90 days of routine postoperative care in a surgery code) is part of the code's definition, so the rate is `service`, not `episode`. Retrospective target prices and shared-savings reconciliations are not paid per claim and are not reported as episodes.
+
+##### Additional Notes Concerning More Than One Price for a Code
+A code may have more than one price for the same provider group. When two or more prices have the same `negotiated_type`, `rate_unit`, `billing_class`, `setting`, places of service, `billing_code_modifiers` (in any order), `unit_range` and `expiration_date`, the file does not show which one applies. Each such price must say in `additional_information` when it applies. A `fee schedule` price reported beside the negotiated rate has a different `negotiated_type`, so it does not need this. Where a [payment provision](#payment-provision-object) decides between two amounts, such as `lesser_of_rate`, report the provision instead.
 
 ##### Additional Notes Concerning `service_code` and `service_code_set_id`
 Place of service codes are reported on professional claims but not on institutional claims. A negotiated rate whose `billing_class` is `professional` or `both` therefore states its places of service in one of two ways: list them in `service_code`, or reference a set declared once in `service_code_sets`. Do not include both.
@@ -199,6 +244,14 @@ Report every rate that applies to the item or service, each as its own negotiate
 - **Underlying fee schedule rate.** When the plan calculates members' cost-sharing from a different amount, report that amount as an additional negotiated price with `negotiated_type` set to `fee schedule`, alongside the negotiated rate or derived amount.
 - **Derived amount.** When the plan does not pay the provider by negotiated rates, as under capitation, report derived amounts if the plan already calculates them in the normal course of business. A plan does not need to create them for this file.
 - **Percentage.** Use `percentage` only when the contract pays a percentage of billed charges and no dollar amount can be assigned before the bill is generated.
+
+#### Unit Range Object
+The units of `rate_unit` a tiered price applies to. See [additional notes concerning tiered rates](#additional-notes-concerning-tiered-rates).
+
+| Field | Name | Type | Definition | Required |
+| ----- | ---- | ---- | ---------- | -------- |
+| **start** | Start | Integer | The first unit the price applies to, 1 or greater. | Yes |
+| **end** | End | Integer | The last unit the price applies to, not before `start`. Omit it when the price applies to every unit from `start` on. | No |
 
 #### Service Code Set Object
 Each service code set is a list of places of service declared once for the file, so a rate that applies at many places can reference the set instead of listing them.
@@ -229,6 +282,7 @@ Earlier versions of this schema used the value `CSTM-00` in `service_code` for a
 {
   "negotiated_type": "negotiated",
   "negotiated_rate": 85.00,
+  "rate_unit": "service",
   "billing_class": "professional",
   "setting": "both",
   "service_code_set_id": 0,
@@ -265,8 +319,9 @@ The provision applies once `measure` exceeds `threshold`.
 | ----- | ---- | ---- | ---------- | -------- |
 | **negotiated_type** | Negotiated Type | String | How `rate` is expressed. See [allowed negotiated type values](#allowed-negotiated-type-values). | Yes |
 | **rate** | Rate | Number | The rate applied once the trigger is met, 0 or greater, as a dollar amount, or as a percentage when `negotiated_type` is `percentage` (80% is `80`). | Yes |
-| **basis** | Basis | String | The dollar quantity `rate` is applied to. Required when `negotiated_type` is `percentage`. See [allowed payment basis values](#allowed-payment-basis-values). | Conditional |
-| **application** | Application | String | Whether `rate` applies to the full `basis` amount or only to the amount above the threshold. Required when `negotiated_type` is `percentage`. See [allowed application values](#allowed-application-values). | Conditional |
+| **rate_unit** | Rate Unit | String | What one dollar `rate` pays for. Required when `negotiated_type` is not `percentage`; not allowed for a percentage, which applies to `basis`. See [allowed provision rate unit values](#allowed-provision-rate-unit-values). | Conditional |
+| **basis** | Basis | String | The dollar quantity `rate` is applied to. Required when `negotiated_type` is `percentage`; not allowed otherwise. See [allowed payment basis values](#allowed-payment-basis-values). | Conditional |
+| **application** | Application | String | For a percentage, whether `rate` applies to the full `basis` amount or only to the amount above the threshold. For a daily dollar rate (`rate_unit` `day`) on a `length_of_stay_days` trigger, whether it is paid for every day of the stay or only for the days beyond the threshold. Required in those two cases; not allowed otherwise. See [allowed application values](#allowed-application-values). | Conditional |
 | **relation_to_rate** | Relation to Rate | String | How the computed amount relates to the negotiated rate the provision governs. See [allowed relation to rate values](#allowed-relation-to-rate-values). | Yes |
 
 #### Cost-to-Charge Ratio Object
@@ -383,7 +438,83 @@ Used by `negotiated_price.negotiated_type` and `method.negotiated_type`.
 | `derived` | The dollar amount the plan or issuer assigns to the item or service for internal accounting, reconciliation with providers, or submitting data under 45 CFR 153.710(c). |
 | `fee schedule` | The underlying fee schedule rate: the dollar amount the plan or issuer uses as the basis for calculating a member's cost-sharing for the item or service from a particular in-network provider or providers, when that amount differs from the negotiated rate or derived amount. |
 | `percentage` | A percentage of billed charges, entered as a whole number: 40.5% is `40.5`. |
-| `per diem` | A daily dollar amount for the item or service. |
+
+A daily rate, reported in earlier versions as `per diem`, is reported with `rate_unit` `day`. See [additional notes concerning `rate_unit`](#additional-notes-concerning-rate_unit).
+
+#### Allowed Rate Unit Values
+Used by `negotiated_price.rate_unit`. See [additional notes concerning `rate_unit`](#additional-notes-concerning-rate_unit).
+
+| Value | Meaning |
+| ----- | ------- |
+| `service` | Once per service, however many units are billed. |
+| `billing_unit` | Per unit as the billing code defines it, times the units billed. For a code whose descriptor states no unit, per unit reported on the claim line. |
+| `quantity` | Per `unit_quantity` of `unit_of_measure`, an amount other than the code's own unit. |
+| `time` | Per `unit_quantity` of `unit_of_measure`, a length of time or calendar period other than the code's own unit. |
+| `conversion_factor` | Per relative value unit or relative weight on `relative_value_scale`. |
+| `day` | Per calendar day of care. |
+| `stay` | Per inpatient stay. |
+| `encounter` | Per outpatient visit, covering every item billed for the visit except `excluded_codes`. |
+| `episode` | Per episode of care, spanning the window that starts at `episode_start`. Bundle items only. |
+
+#### Allowed Provision Rate Unit Values
+Used by `method.rate_unit`.
+
+| Value | Meaning |
+| ----- | ------- |
+| `service` | One payment for the case the provision governs. |
+| `day` | One payment per calendar day. |
+| `stay` | One payment for the inpatient stay. |
+| `encounter` | One payment for the outpatient visit. |
+
+#### Allowed Unit of Measure Values
+Used by `negotiated_price.unit_of_measure`. The last column gives the hospital price transparency drug type of measurement value for the same measure, where one exists.
+
+| Value | Name | Meaning | Hospital `drug_type_of_measurement` |
+| ----- | ---- | ------- | ----------------------------------- |
+| `minute` | Minute | | |
+| `hour` | Hour | | |
+| `day` | Day | A calendar day. | |
+| `week` | Week | Seven calendar days. | |
+| `month` | Month | A calendar month. | |
+| `mcg` | Microgram | One millionth of a gram. | |
+| `mg` | Milligram | One thousandth of a gram. | `ME` |
+| `g` | Gram | | `GR` (also listed as `GM`) |
+| `ml` | Milliliter | One thousandth of a liter. | `ML` |
+| `unit` | Unit | A dosing unit defined for the product. | `UN` |
+| `iu` | International unit | A unit of biological activity defined for each substance. | `F2` |
+| `meq` | Milliequivalent | An amount of an electrolyte. | |
+| `each` | Each | One item, such as a vial, tablet, kit or package. | `EA` |
+| `mile` | Mile | A statute mile, as for ambulance mileage. | |
+| `cm2` | Square centimeter | An area, as for skin substitutes. | |
+| `mci` | Millicurie | An amount of radioactivity, as for radiopharmaceuticals. | |
+| `uci` | Microcurie | One thousandth of a millicurie. | |
+| `kcal` | Kilocalorie | An amount of food energy, as for enteral and parenteral nutrition. | |
+
+The hospital values are listed in the [hospital price transparency data dictionary](https://github.com/CMSgov/hospital-price-transparency/blob/master/Machine-readable%20file/documentation/JSON/README.md#additional-notes-for-drug-type-of-measurement-values).
+
+#### Allowed Relative Value Scale Values
+Used by `negotiated_price.relative_value_scale`. A scale named for a billing code type (`MS-DRG`, `APR-DRG`, `APC`, `EAPG`) may be used only on an item of that billing code type, and its weights are the ones for the version in `billing_code_type_version`.
+
+| Standard Name | Value | Additional Information |
+| ------------- | ----- | ---------------------- |
+| American Society of Anesthesiologists Relative Value Guide | `asa` | Base units for the anesthesia code, plus one time unit for each `unit_quantity` `unit_of_measure` of anesthesia time, plus any modifying units. |
+| Medicare anesthesia base units | `cms_anesthesia` | As `asa`, with the base units Medicare publishes. [CMS anesthesiologists center](https://www.cms.gov/medicare/enrollment-renewal/providers-suppliers/information-centers/anesthesiologists) |
+| Resource-Based Relative Value Scale | `rbrvs` | Medicare physician fee schedule relative value units for the code and place of service. [CMS PFS relative value files](https://www.cms.gov/medicare/payment/fee-schedules/physician/pfs-relative-value-files) |
+| Medicare Severity Diagnosis Related Groups | `MS-DRG` | The relative weight of the MS-DRG. [CMS DRGs](https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/AcuteInpatientPPS/MS-DRG-Classifications-and-Software) |
+| All Patient Refined Diagnosis Related Groups | `APR-DRG` | The relative weight of the APR-DRG and severity of illness level. |
+| Ambulatory Payment Classifications | `APC` | The relative weight of the APC. [CMS hospital outpatient prospective payment system](https://www.cms.gov/medicare/payment/prospective-payment-systems/hospital-outpatient) |
+| Enhanced Ambulatory Patient Grouping | `EAPG` | The relative weight of the EAPG. |
+| Plan-defined scale | `plan` | A scale the plan or issuer defines. `additional_information` must identify it. |
+
+#### Allowed Episode Start Values
+Used by `negotiated_price.episode_start`.
+
+| Value | Meaning |
+| ----- | ------- |
+| `admission` | The window starts on the day of admission. |
+| `discharge` | The window starts on the day of discharge. |
+| `procedure` | The window starts on the day of the index procedure. |
+| `first_visit` | The window starts on the day of the first visit. |
 
 #### Allowed Billing Class Values
 Used by `billing_class`.
@@ -439,8 +570,8 @@ Used by `method.application`.
 
 | Value | Meaning |
 | ----- | ------- |
-| `full_amount` | `rate` is applied to the whole `basis` amount. |
-| `amount_above_threshold` | `rate` is applied only to the part of the `basis` amount above the trigger's threshold. |
+| `full_amount` | `rate` is applied to the whole `basis` amount, or, for a daily rate, to every day of the stay. |
+| `amount_above_threshold` | `rate` is applied only to the part of the `basis` amount above the trigger's threshold, or, for a daily rate, only to the days beyond the threshold. |
 
 #### Allowed Relation to Rate Values
 Used by `method.relation_to_rate`.
