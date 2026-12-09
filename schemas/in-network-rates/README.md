@@ -171,7 +171,7 @@ Each negotiated price is one rate for the item or service, with the claim type, 
 | **setting** | Setting | String | Whether the rate applies to inpatient or outpatient services. See [allowed setting values](#allowed-setting-values). | Yes |
 | **service_code** | Place of Service Codes | Array | A unique list of one or more [CMS place of service codes](https://www.cms.gov/Medicare/Coding/place-of-service-codes/Place_of_Service_Code_Set) the rate applies to. Required when `billing_class` is `professional` or `both` and `service_code_set_id` is not present. See [additional notes concerning `service_code` and `service_code_set_id`](#additional-notes-concerning-service_code-and-service_code_set_id). | Conditional |
 | **service_code_set_id** | Service Code Set ID | Integer | The `service_code_set_id` of a [service code set](#service-code-set-object) declared in this file, used instead of listing the places of service here. Required when `billing_class` is `professional` or `both` and `service_code` is not present. See [additional notes concerning `service_code` and `service_code_set_id`](#additional-notes-concerning-service_code-and-service_code_set_id). | Conditional |
-| **billing_code_modifiers** | Billing Code Modifiers | Array | A unique list of one or more modifiers the rate depends on, as strings. A rate that differs by modifier is reported as a separate negotiated price. If the rate does not depend on a modifier, don't include `billing_code_modifiers`. An empty array (`[]`) or an empty string (`[""]`) is invalid. | No |
+| **billing_code_modifiers** | Billing Code Modifiers | Array | See [additional notes concerning `billing_code_modifiers`](#additional-notes-concerning-billing_code_modifiers) | No |
 | **expiration_date** | Expiration Date | String | The date the rate expires, in ISO 8601 format (YYYY-MM-DD). See [additional notes concerning `expiration_date`](#additional-notes-concerning-expiration_date). | Yes |
 | **payment_provision_ids** | Payment Provision IDs | Array | A unique list of one or more `provision_id` values for the [payment provisions](#payment-provision-object) that govern this rate. List only provisions whose `applies_to` is `referenced_rates`; a provision whose `applies_to` is `all_rates` governs every rate without being listed. | No |
 | **additional_information** | Additional Information | String | Terms of the rate that the other fields cannot express. | No |
@@ -182,6 +182,7 @@ For a `percentage` rate, enter the percentage as a whole number: 40.5% is `40.5`
 ##### Additional Notes Concerning `service_code` and `service_code_set_id`
 Place of service codes are reported on professional claims but not on institutional claims. A negotiated rate whose `billing_class` is `professional` or `both` therefore states its places of service in one of two ways: list them in `service_code`, or reference a set declared once in `service_code_sets`. Do not include both.
 
+
 | `billing_class` | `service_code` or `service_code_set_id` |
 | --------------- | --------------------------------------- |
 | `professional` | Exactly one |
@@ -189,6 +190,9 @@ Place of service codes are reported on professional claims but not on institutio
 | `institutional` | At most one |
 
 When a professional rate does not depend on place of service, declare a set listing every place of service code and reference it.
+
+#### Additional Notes Concerning `billing_code_modifiers`
+A unique list of one or more modifiers the rate depends on, as strings. When the list has more than one modifier, the rate applies only when all of them are billed together on the claim line; their order doesn't matter. A rate that applies when any one of several modifiers is billed is reported as a separate negotiated price for each modifier. A rate that differs by modifier, or by combination of modifiers, is reported as a separate negotiated price. If the rate does not depend on a modifier, don't include billing_code_modifiers. An empty array ([]) or an empty string ([""]) is invalid.
 
 ##### Additional Notes Concerning `expiration_date`
 For an evergreen contract that renews automatically on a date stated in the contract, use the day before the renewal date. When the contract has no set expiration date, use `9999-12-31`.
