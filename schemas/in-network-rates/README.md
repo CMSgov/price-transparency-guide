@@ -192,7 +192,7 @@ Place of service codes are reported on professional claims but not on institutio
 When a professional rate does not depend on place of service, declare a set listing every place of service code and reference it.
 
 #### Additional Notes Concerning `billing_code_modifiers`
-A unique list of one or more modifiers the rate depends on, as strings. When the list has more than one modifier, the rate applies only when all of them are billed together on the claim line; their order doesn't matter. A rate that applies when any one of several modifiers is billed is reported as a separate negotiated price for each modifier. A rate that differs by modifier, or by combination of modifiers, is reported as a separate negotiated price. If the rate does not depend on a modifier, don't include billing_code_modifiers. An empty array ([]) or an empty string ([""]) is invalid.
+A unique list of one or more modifiers the rate depends on, as strings. When the list has more than one modifier, the rate applies only when all of them are billed together on the claim line; their order doesn't matter. A rate that applies when any one of several modifiers billed is reported as a separate negotiated price for each modifier. A rate that differs by modifier, or by combination of modifiers, is reported as a separate negotiated price. If the rate does not depend on a modifier, don't include billing_code_modifiers. An empty array ([]) or an empty string ([""]) is invalid.
 
 ##### Additional Notes Concerning `expiration_date`
 For an evergreen contract that renews automatically on a date stated in the contract, use the day before the renewal date. When the contract has no set expiration date, use `9999-12-31`.
