@@ -75,11 +75,9 @@
   },
   "then": {
     "properties": {
-      "provider_references": {
+      "drugs": {
         "items": {
-          "required": [
-            "channel"
-          ]
+          "$ref": "#/$defs/pharmacy_drug"
         }
       }
     }
@@ -143,7 +141,7 @@
       ]
     },
     "channel": {
-      "description": "The pharmacy channel (\"pharmacy service type\" in NCPDP's terms) under which the pharmacies in a provider group are paid the prices that reference it. Values follow the NCPDP Pharmacy Service Type code set and must be checked against the current NCPDP standard.",
+      "description": "A pharmacy channel (\"pharmacy service type\" in NCPDP's terms) under which a price is paid.",
       "enum": [
         "community_retail",
         "compounding",
@@ -299,6 +297,15 @@
         "service_code": {
           "$ref": "#/$defs/service_code"
         },
+        "channel": {
+          "description": "The pharmacy channels (\"pharmacy service types\" in NCPDP's terms) these prices are paid under. Required in a pharmacy file. In a medical file, include it for prices paid to pharmacies and omit it for physicians, facilities, and other providers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/channel"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "days_supply": {
           "description": "The range of days' supply the price applies to. Omit when the price does not depend on days' supply.",
           "$ref": "#/$defs/days_supply"
@@ -361,6 +368,18 @@
       "minItems": 1,
       "uniqueItems": true
     },
+    "pharmacy_drug": {
+      "description": "In a pharmacy file, every price states its channel.",
+      "properties": {
+        "prices": {
+          "items": {
+            "required": [
+              "channel"
+            ]
+          }
+        }
+      }
+    },
     "provider_group": {
       "type": "object",
       "properties": {
@@ -397,10 +416,6 @@
           "description": "Unique within this file. Referenced by the drug prices that apply to this group.",
           "type": "integer",
           "minimum": 0
-        },
-        "channel": {
-          "description": "The pharmacy channel (\"pharmacy service type\" in NCPDP's terms) under which these pharmacies are paid the prices that reference this group. Omit for physicians, facilities, and other providers of drugs covered under the medical benefit.",
-          "$ref": "#/$defs/channel"
         },
         "contracting_organization": {
           "description": "The chain or pharmacy services administrative organization (PSAO) that signed the network contract for the pharmacies in this group. Omit when the pharmacies contracted directly.",
@@ -493,4 +508,3 @@
     }
   }
 }
-
