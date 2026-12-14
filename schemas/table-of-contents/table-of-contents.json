@@ -365,7 +365,7 @@
     },
     "network_file_entry": {
       "type": "object",
-      "description": "One network and the three files that describe it, as listed in the Table of Contents.",
+      "description": "One network and the files that describe it, as listed in the Table of Contents. A network has In-network Rate Files, Prescription Drug Files, or both.",
       "properties": {
         "network": {
           "$ref": "#/$defs/network_identity"
@@ -382,6 +382,15 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "prescription_drug_files": {
+          "description": "Locations of this network's Prescription Drug Files, each with the benefit it covers. A network whose drugs are covered under both the medical and the pharmacy benefit lists a file for each.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prescription_drug_file_location"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "utilization_file": {
           "description": "Location of this network's Utilization File. Optional in this release: the Utilization File is a Phase 2 requirement under (b)(2)(i), applicable from September 6, 2027 and first posted July 1, 2028. Populate it once the file exists. Whether it is required depends on the date, which JSON Schema cannot evaluate.",
           "$ref": "#/$defs/file_location"
@@ -393,8 +402,19 @@
       },
       "required": [
         "network",
-        "negotiated_by",
-        "in_network_files"
+        "negotiated_by"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "in_network_files"
+          ]
+        },
+        {
+          "required": [
+            "prescription_drug_files"
+          ]
+        }
       ],
       "additionalProperties": false
     },
@@ -402,6 +422,36 @@
       "description": "Tier position within a tiered arrangement. 1 is the most preferred tier; higher numbers are progressively less preferred. This number is needed due to a bare label not being able to be ranked, compared across payers.",
       "type": "integer",
       "minimum": 1
+    },
+    "benefit": {
+      "description": "The benefit under which the drugs in a Prescription Drug File are covered. The same values as the Prescription Drug File's root benefit.",
+      "enum": [
+        "medical",
+        "pharmacy"
+      ]
+    },
+    "prescription_drug_file_location": {
+      "type": "object",
+      "description": "The location of one Prescription Drug File and the benefit it covers.",
+      "properties": {
+        "benefit": {
+          "description": "The benefit the file covers. It matches the benefit at the root of the file, so a reader can choose a file without opening it.",
+          "$ref": "#/$defs/benefit"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "$ref": "#/$defs/https_url"
+        }
+      },
+      "required": [
+        "benefit",
+        "description",
+        "location"
+      ],
+      "additionalProperties": false
     }
   },
   "properties": {
@@ -461,4 +511,3 @@
   ],
   "additionalProperties": false
 }
-

@@ -67,13 +67,14 @@ Each of the following tables has various requirements for individual attribute d
 ```
 
 #### Network Object
-One provider network and the files that describe it. Each network appears once in `networks`.
+One provider network and the files that describe it. Each network appears once in `networks`. A network has `in_network_files`, `prescription_drug_files`, or both: a pharmacy network, for example, has only Prescription Drug Files.
 
 | Field | Name | Type | Definition | Required |
 | ----- | ---- | ---- | ---------- | -------- |
 | **network** | Network | Object | The network's identifier and common names. See the [network identity object](#network-identity-object). | Yes |
 | **negotiated_by** | Negotiated By | Object | Who negotiated the rates in this network. See the [negotiated by object](#negotiated-by-object). | Yes |
-| **in_network_files** | In-Network Files | Array | The location of this network's In-network Rate File, as an array of [file location objects](#file-location-object) with at least one entry. More than one location means the network's rates are split across several files. Each is an In-network Rate File carrying this network's `network_id`. | Yes |
+| **in_network_files** | In-Network Files | Array | The location of this network's In-network Rate File, as an array of [file location objects](#file-location-object) with at least one entry. More than one location means the network's rates are split across several files. Each is an In-network Rate File carrying this network's `network_id`. Required unless the network has `prescription_drug_files`. | Conditional |
+| **prescription_drug_files** | Prescription Drug Files | Array | The locations of this network's Prescription Drug Files, as an array of [prescription drug file location objects](#prescription-drug-file-location-object) with at least one entry. Each is a Prescription Drug File carrying this network's `network_id`. A network whose drugs are covered under both the medical and the pharmacy benefit lists a file for each. Required unless the network has `in_network_files`. | Conditional |
 | **utilization_file** | Utilization File | Object | The location of this network's Utilization File, as a [file location object](#file-location-object). Required once the Utilization File is first posted. See [applicability dates](#applicability-dates). | Conditional |
 | **taxonomy_file** | Taxonomy File | Object | The location of the Taxonomy File used to prepare this network's In-network Rate File, as a [file location object](#file-location-object). Required once the Taxonomy File is first posted. See [applicability dates](#applicability-dates). | Conditional |
 
@@ -241,6 +242,15 @@ List a market's file even when no item or service met the claims threshold. That
 | **description** | Description | String | A short description of the file, such as the network or market and the period it covers. | Yes |
 | **location** | Location | String | The full URL where the file can be downloaded. It must begin with `https://`, and the file must be downloadable without an account, password, or other credentials. | Yes |
 
+#### Prescription Drug File Location Object
+The location of one Prescription Drug File, with the benefit it covers.
+
+| Field | Name | Type | Definition | Required |
+| ----- | ---- | ---- | ---------- | -------- |
+| **benefit** | Benefit | String | The benefit the file covers, `medical` or `pharmacy`. It matches the `benefit` at the root of the file, so a reader can choose a file without opening it. See the Prescription Drug File's [allowed benefit values](../prescription-drugs/README.md#allowed-benefit-values). | Yes |
+| **description** | Description | String | A short description of the file, such as the network and the benefit it covers. | Yes |
+| **location** | Location | String | The full URL where the file can be downloaded. It must begin with `https://`, and the file must be downloadable without an account, password, or other credentials. | Yes |
+
 ### Table of Contents Allowed Values
 Fields that take a fixed set of values link here. Each table lists the values and what each one means.
 
@@ -317,9 +327,10 @@ The final rule applies in two phases. Fields marked Conditional because they poi
 | 2 | Utilization File | July 1, 2028, then annually | `utilization_file` |
 
 ### Example
-In the following example, ACME Health Plan, Inc. reports four networks and five plans:
-* **Four networks.** ACME negotiated two itself (`NET-CHOICE-PPO`, `NET-SELECT-HMO`). A vendor negotiated the behavioral health carve-out (`NET-BH-CARVEOUT`), and the national wrap network is rented (`NET-WRAP-NATIONAL`).
-* **ACME Gold PPO 1000** checks the behavioral health carve-out first, then Choice PPO. It isn't tiered.
+In the following example, ACME Health Plan, Inc. reports five networks and five plans:
+* **Five networks.** ACME negotiated three itself (`NET-CHOICE-PPO`, `NET-CHOICE-RX`, `NET-SELECT-HMO`). A vendor negotiated the behavioral health carve-out (`NET-BH-CARVEOUT`), and the national wrap network is rented (`NET-WRAP-NATIONAL`).
+* **Prescription Drug Files.** Choice PPO lists a Prescription Drug File for drugs covered under the medical benefit alongside its In-network Rate File. The Choice Pharmacy Network is a pharmacy network, so it lists only a Prescription Drug File, for the pharmacy benefit.
+* **ACME Gold PPO 1000** checks the behavioral health carve-out first, then Choice PPO, and uses the Choice Pharmacy Network for its pharmacy benefit. It isn't tiered.
 * **Example Manufacturing Employee Health Plan** is a self-funded employer plan identified by EIN, so it includes `plan_sponsor_name`. Its out-of-network data is in the self-insured Allowed Amount File.
 * **ACME Premier Tiered POS 500** is tiered: Select HMO is tier 1 and Choice PPO is tier 2.
 * **ACME Classic Indemnity 80/20** has no provider network, so it has no `network_references`. Its only disclosure is the large group Allowed Amount File.
@@ -353,6 +364,24 @@ In the following example, ACME Health Plan, Inc. reports four networks and five 
         {
           "description": "In-network rates, ACME Choice PPO, Q2 2027",
           "location": "https://mrf.acmehealth.example/2027-04/net-choice-ppo.json"
+        }
+      ],
+      "prescription_drug_files": [
+        {
+          "benefit": "medical",
+          "description": "Prescription drug prices, medical benefit, ACME Choice PPO",
+          "location": "https://mrf.acmehealth.example/rx/net-choice-ppo-rx-medical.json"
+        }
+      ]
+    },
+    {
+      "network": {"network_id": "NET-CHOICE-RX", "network_name": ["ACME Choice Pharmacy Network"]},
+      "negotiated_by": {"name": "ACME Health Plan, Inc.", "arrangement": "own"},
+      "prescription_drug_files": [
+        {
+          "benefit": "pharmacy",
+          "description": "Prescription drug prices, pharmacy benefit, ACME Choice Pharmacy Network",
+          "location": "https://mrf.acmehealth.example/rx/net-choice-rx-pharmacy.json"
         }
       ]
     },
@@ -399,7 +428,8 @@ In the following example, ACME Health Plan, Inc. reports four networks and five 
       },
       "network_references": [
         {"network_id": "NET-BH-CARVEOUT", "precedence": 1},
-        {"network_id": "NET-CHOICE-PPO", "precedence": 2}
+        {"network_id": "NET-CHOICE-PPO", "precedence": 2},
+        {"network_id": "NET-CHOICE-RX", "precedence": 3}
       ]
     },
     {
@@ -471,4 +501,3 @@ In the following example, ACME Health Plan, Inc. reports four networks and five 
   }
 }
 ```
-
