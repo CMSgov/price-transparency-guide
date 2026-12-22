@@ -25,8 +25,11 @@ Each of the following tables has various requirements for individual attribute d
 | **provider_references** | Provider References | Array | The providers whose rates this file reports, grouped and declared once, then referenced by ID. An array of [provider reference objects](#provider-reference-object). | Yes |
 | **service_code_sets** | Service Code Sets | Array | Sets of places of service declared once and referenced by ID from negotiated prices. Omit when no price references a set. An array of [service code set objects](#service-code-set-object). | No |
 | **payment_provisions** | Payment Provisions | Array | Outlier, stop-loss, and similar contract terms that change how payment is computed once a threshold is crossed, declared once for the file. Optional until Phase 2 applies; from then on, include every such provision the contracts carry, and omit the array only when they carry none. See the Table of Contents' [applicability dates](../table-of-contents/README.md#applicability-dates). An array of [payment provision objects](#payment-provision-object). | Conditional |
-| **capitation_arrangements** | Capitation Arrangements | Array | Capitation contracts with providers in this network. Omit when there are none. An array of [capitation arrangement objects](#capitation-arrangement-object). | No |
-| **in_network** | In-network | Array | Each covered item or service with negotiated rates. An array of [in-network item objects](#in-network-item-object). | Yes |
+| **capitation_arrangements** | Capitation Arrangements | Array | Capitation contracts with providers in this network. Omit when there are none. Required unless the file has `in_network`. An array of [capitation arrangement objects](#capitation-arrangement-object). See [additional notes concerning `in_network` and `capitation_arrangements`](#additional-notes-concerning-in_network-and-capitation_arrangements). | Conditional |
+| **in_network** | In-network | Array | Each covered item or service with negotiated rates. Required unless the file has `capitation_arrangements`. An array of [in-network item objects](#in-network-item-object). See [additional notes concerning `in_network` and `capitation_arrangements`](#additional-notes-concerning-in_network-and-capitation_arrangements). | Conditional |
+
+##### Additional Notes Concerning `in_network` and `capitation_arrangements`
+A file has `in_network`, `capitation_arrangements`, or both, each with at least one entry.
 
 #### Reporting Entity Object
 | Field | Name | Type | Definition | Required |
