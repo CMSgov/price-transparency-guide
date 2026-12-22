@@ -958,7 +958,7 @@
       "minItems": 1
     },
     "capitation_arrangements": {
-      "description": "Capitation contracts for providers in this network. Omit when there are none.",
+      "description": "Capitation contracts for providers in this network. Omit when there are none. Required unless the file has in_network.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/capitation_arrangement"
@@ -966,6 +966,7 @@
       "minItems": 1
     },
     "in_network": {
+      "description": "Each covered item or service with negotiated rates. Required unless the file has capitation_arrangements.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/in_network_item"
@@ -980,8 +981,19 @@
     "network",
     "reporting_period",
     "last_updated_on",
-    "provider_references",
-    "in_network"
+    "provider_references"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "in_network"
+      ]
+    },
+    {
+      "required": [
+        "capitation_arrangements"
+      ]
+    }
   ],
   "additionalProperties": false
 }
