@@ -1,0 +1,723 @@
+{
+  "schema_version": "3.0.0",
+  "reporting_entity": {
+    "name": "ACME Health Plan, Inc.",
+    "type": "health_insurance_issuer"
+  },
+  "network": {
+    "network_id": "ACME-PPO-001",
+    "network_name": [
+      "ACME Choice PPO"
+    ]
+  },
+  "reporting_period": {
+    "start": "2027-04-01",
+    "end": "2027-06-30"
+  },
+  "last_updated_on": "2027-04-01",
+  "attestation": {
+    "statements": [
+      "To the best of its knowledge and belief, this plan or issuer has included all applicable information in accordance with the requirements of 45 CFR 147.212, and the information encoded is true, accurate, and complete as of the date in the file."
+    ],
+    "attester": {
+      "name": "Jane Doe",
+      "title": "Chief Executive Officer"
+    }
+  },
+  "provider_references": [
+    {
+      "provider_group_id": 0,
+      "provider_groups": [
+        {
+          "tin": {
+            "ein": "11-1111111",
+            "business_name": "Mountain Physician Group"
+          },
+          "npi": [
+            "1111111111"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_group_id": 1,
+      "provider_groups": [
+        {
+          "tin": {
+            "ein": "22-2222222",
+            "business_name": "General Hospital"
+          },
+          "npi": [
+            "2222222222"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_group_id": 2,
+      "provider_groups": [
+        {
+          "tin": {
+            "ein": "33-3333333",
+            "business_name": "Valley Anesthesia Associates"
+          },
+          "npi": [
+            "3333333333"
+          ]
+        }
+      ]
+    }
+  ],
+  "service_code_sets": [
+    {
+      "service_code_set_id": 0,
+      "service_code": [
+        "11",
+        "19",
+        "22",
+        "24"
+      ]
+    },
+    {
+      "service_code_set_id": 1,
+      "service_code": [
+        "21"
+      ]
+    },
+    {
+      "service_code_set_id": 2,
+      "service_code": [
+        "11",
+        "19",
+        "21",
+        "22",
+        "24",
+        "41",
+        "42"
+      ]
+    }
+  ],
+  "payment_provisions": [
+    {
+      "provision_id": 0,
+      "provision_type": "outlier",
+      "applies_to": "referenced_rates",
+      "trigger": {
+        "measure": "length_of_stay_days",
+        "threshold": 6
+      },
+      "method": {
+        "negotiated_type": "negotiated",
+        "rate": 2800.0,
+        "rate_unit": "day",
+        "application": "amount_above_threshold",
+        "relation_to_rate": "in_addition_to_rate"
+      },
+      "contract_text": "For stays longer than 6 days, $2,800 for each day beyond the sixth, in addition to the case rate."
+    },
+    {
+      "provision_id": 1,
+      "provision_type": "other",
+      "applies_to": "referenced_rates",
+      "trigger": {
+        "measure": "billed_charges",
+        "threshold": 0
+      },
+      "method": {
+        "negotiated_type": "percentage",
+        "rate": 45,
+        "basis": "billed_charges",
+        "application": "full_amount",
+        "relation_to_rate": "lesser_of_rate"
+      },
+      "contract_text": "The lesser of the visit rate and 45% of billed charges for the visit."
+    }
+  ],
+  "in_network": [
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "99213",
+      "description": "Office visit, established patient, low complexity",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            0
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 85.0,
+              "rate_unit": "service",
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "97110",
+      "description": "Therapeutic exercise, each 15 minutes",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            0
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 25.0,
+              "rate_unit": "billing_unit",
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "00812",
+      "description": "Anesthesia for lower intestinal endoscopic procedures, screening colonoscopy",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            2
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 55.0,
+              "rate_unit": "conversion_factor",
+              "unit_quantity": 15,
+              "unit_of_measure": "minute",
+              "relative_value_scale": "asa",
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "00813",
+      "description": "Anesthesia for combined upper and lower gastrointestinal endoscopic procedures",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            2
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 60.0,
+              "rate_unit": "conversion_factor",
+              "unit_quantity": 15,
+              "unit_of_measure": "minute",
+              "relative_value_scale": "cms_anesthesia",
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "HCPCS",
+      "billing_code_type_version": "2027",
+      "billing_code": "J9317",
+      "description": "Injection, sacituzumab govitecan-hziy, 2.5 mg",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            0
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 35.0,
+              "rate_unit": "billing_unit",
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "HCPCS",
+      "billing_code_type_version": "2027",
+      "billing_code": "J9271",
+      "description": "Injection, pembrolizumab, 1 mg",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 6000.0,
+              "rate_unit": "quantity",
+              "unit_quantity": 100,
+              "unit_of_measure": "mg",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "MS-DRG",
+      "billing_code_type_version": "44",
+      "billing_code": "322",
+      "description": "Percutaneous cardiovascular procedures with intraluminal device without MCC",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 48000.0,
+              "rate_unit": "stay",
+              "billing_class": "institutional",
+              "setting": "inpatient",
+              "expiration_date": "2027-12-31",
+              "payment_provision_ids": [
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "MS-DRG",
+      "billing_code_type_version": "44",
+      "billing_code": "885",
+      "description": "Psychoses",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 800.0,
+              "rate_unit": "day",
+              "unit_range": {
+                "start": 1,
+                "end": 2
+              },
+              "billing_class": "institutional",
+              "setting": "inpatient",
+              "expiration_date": "2027-12-31"
+            },
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 700.0,
+              "rate_unit": "day",
+              "unit_range": {
+                "start": 3
+              },
+              "billing_class": "institutional",
+              "setting": "inpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "MS-DRG",
+      "billing_code_type_version": "44",
+      "billing_code": "470",
+      "description": "Major hip and knee joint replacement or reattachment of lower extremity without MCC",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 11000.0,
+              "rate_unit": "conversion_factor",
+              "relative_value_scale": "MS-DRG",
+              "billing_class": "institutional",
+              "setting": "inpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "99283",
+      "description": "Emergency department visit, low medical decision making",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 1500.0,
+              "rate_unit": "encounter",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "27130",
+      "description": "Total hip arthroplasty",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 45000.0,
+              "rate_unit": "encounter",
+              "excluded_codes": [
+                {
+                  "billing_code_type": "HCPCS",
+                  "billing_code_type_version": "2027",
+                  "range_start": "C1713",
+                  "range_end": "C1899"
+                }
+              ],
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "HCPCS",
+      "billing_code_type_version": "2027",
+      "billing_code": "E0601",
+      "description": "Continuous positive airway pressure device",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            0
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 50.0,
+              "rate_unit": "time",
+              "unit_quantity": 1,
+              "unit_of_measure": "month",
+              "unit_range": {
+                "start": 1,
+                "end": 3
+              },
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "billing_code_modifiers": [
+                "RR"
+              ],
+              "expiration_date": "2027-12-31"
+            },
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 37.5,
+              "rate_unit": "time",
+              "unit_quantity": 1,
+              "unit_of_measure": "month",
+              "unit_range": {
+                "start": 4,
+                "end": 13
+              },
+              "billing_class": "professional",
+              "setting": "outpatient",
+              "service_code_set_id": 0,
+              "billing_code_modifiers": [
+                "RR"
+              ],
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "bundle",
+      "billing_code_type": "LOCAL",
+      "billing_code_type_version": "2027",
+      "billing_code": "TKR90",
+      "description": "Elective total knee replacement episode",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 31500.0,
+              "rate_unit": "episode",
+              "unit_quantity": 90,
+              "unit_of_measure": "day",
+              "episode_start": "admission",
+              "billing_class": "both",
+              "setting": "both",
+              "service_code_set_id": 2,
+              "expiration_date": "2027-12-31",
+              "additional_information": "Prospective bundled price for elective total knee replacement, from admission through 90 days after admission. Covers facility, surgeon, anesthesia, post-acute rehabilitation and readmissions for related complications. Excludes trauma cases. Paid as one claim to the bundle holder."
+            }
+          ]
+        }
+      ],
+      "bundled_codes": [
+        {
+          "billing_code_type": "MS-DRG",
+          "billing_code_type_version": "44",
+          "billing_code": "470",
+          "description": "Major hip and knee joint replacement or reattachment of lower extremity without MCC"
+        },
+        {
+          "billing_code_type": "CPT",
+          "billing_code_type_version": "2027",
+          "billing_code": "27447",
+          "description": "Total knee arthroplasty"
+        },
+        {
+          "billing_code_type": "CPT",
+          "billing_code_type_version": "2027",
+          "billing_code": "01402",
+          "description": "Anesthesia for total knee arthroplasty"
+        },
+        {
+          "billing_code_type": "CPT",
+          "billing_code_type_version": "2027",
+          "billing_code": "97110",
+          "description": "Therapeutic exercise, each 15 minutes"
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "60220",
+      "description": "Total thyroid lobectomy, unilateral",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 8000.0,
+              "rate_unit": "service",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "45378",
+      "description": "Colonoscopy, diagnostic",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 475.0,
+              "rate_unit": "service",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "HCPCS",
+      "billing_code_type_version": "2027",
+      "billing_code": "A0425",
+      "description": "Ground mileage, per statute mile",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            0
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 18.0,
+              "rate_unit": "billing_unit",
+              "billing_class": "both",
+              "setting": "both",
+              "service_code_set_id": 2,
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "97116",
+      "description": "Gait training, each 15 minutes",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "percentage",
+              "negotiated_rate": 60,
+              "rate_unit": "service",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "RC",
+      "billing_code_type_version": "2027",
+      "billing_code": "0762",
+      "description": "Observation room",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 3500.0,
+              "rate_unit": "encounter",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "CPT",
+      "billing_code_type_version": "2027",
+      "billing_code": "52356",
+      "description": "Cystourethroscopy with lithotripsy and stent",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 7500.0,
+              "rate_unit": "encounter",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31",
+              "payment_provision_ids": [
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "negotiation_arrangement": "ffs",
+      "billing_code_type": "HCPCS",
+      "billing_code_type_version": "2027",
+      "billing_code": "G0156",
+      "description": "Services of home health aide, each 15 minutes",
+      "negotiated_rates": [
+        {
+          "provider_references": [
+            1
+          ],
+          "negotiated_prices": [
+            {
+              "negotiated_type": "negotiated",
+              "negotiated_rate": 120.0,
+              "rate_unit": "time",
+              "unit_quantity": 1,
+              "unit_of_measure": "hour",
+              "billing_class": "institutional",
+              "setting": "outpatient",
+              "expiration_date": "2027-12-31"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

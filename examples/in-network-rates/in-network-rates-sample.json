@@ -147,8 +147,10 @@
         "threshold": 10
       },
       "method": {
-        "negotiated_type": "per diem",
+        "negotiated_type": "negotiated",
         "rate": 3000,
+        "rate_unit": "day",
+        "application": "full_amount",
         "relation_to_rate": "in_place_of_rate"
       }
     }
@@ -188,6 +190,7 @@
             {
               "negotiated_type": "negotiated",
               "negotiated_rate": 1412.75,
+              "rate_unit": "service",
               "billing_class": "professional",
               "setting": "inpatient",
               "service_code": [
@@ -198,6 +201,7 @@
             {
               "negotiated_type": "fee schedule",
               "negotiated_rate": 1300.0,
+              "rate_unit": "service",
               "billing_class": "professional",
               "setting": "inpatient",
               "service_code": [
@@ -224,6 +228,7 @@
             {
               "negotiated_type": "negotiated",
               "negotiated_rate": 908.0,
+              "rate_unit": "service",
               "billing_class": "professional",
               "setting": "both",
               "service_code_set_id": 0,
@@ -248,6 +253,7 @@
             {
               "negotiated_type": "derived",
               "negotiated_rate": 95.0,
+              "rate_unit": "service",
               "billing_class": "professional",
               "setting": "outpatient",
               "service_code": [
@@ -274,6 +280,7 @@
             {
               "negotiated_type": "percentage",
               "negotiated_rate": 55.0,
+              "rate_unit": "encounter",
               "billing_class": "institutional",
               "setting": "outpatient",
               "expiration_date": "2028-06-30"
@@ -312,6 +319,7 @@
             {
               "negotiated_type": "negotiated",
               "negotiated_rate": 31500.0,
+              "rate_unit": "stay",
               "billing_class": "institutional",
               "setting": "inpatient",
               "expiration_date": "2028-12-31",

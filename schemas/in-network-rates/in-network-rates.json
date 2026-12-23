@@ -92,11 +92,15 @@
           "type": "number",
           "minimum": 0
         },
+        "rate_unit": {
+          "description": "What one dollar rate pays for. Required when negotiated_type is not percentage; not allowed for a percentage, which applies to basis.",
+          "$ref": "#/$defs/provision_rate_unit"
+        },
         "basis": {
           "$ref": "#/$defs/payment_basis"
         },
         "application": {
-          "description": "Whether the rate applies to the whole claim or only to the portion above the threshold. Required when negotiated_type is percentage, and not allowed otherwise. This has no safe default and changes the payment materially: 80 percent of a 300,000 claim and 80 percent of the 150,000 above a 150,000 threshold are different numbers.",
+          "description": "Which part of the quantity the rate applies to once the trigger is met. For a percentage: the whole basis amount ('full_amount') or only the amount above the threshold ('amount_above_threshold'); required. For a per-day dollar rate (rate_unit 'day') on a length_of_stay_days trigger: every day of the stay ('full_amount') or only the days beyond the threshold ('amount_above_threshold'), whether the provision is paid in addition to the rate or in place of it; required. Not allowed otherwise.",
           "enum": [
             "full_amount",
             "amount_above_threshold"
@@ -117,38 +121,78 @@
         "rate",
         "relation_to_rate"
       ],
-      "if": {
-        "properties": {
-          "negotiated_type": {
-            "const": "percentage"
-          }
-        },
-        "required": [
-          "negotiated_type"
-        ]
-      },
-      "then": {
-        "required": [
-          "basis",
-          "application"
-        ]
-      },
-      "else": {
-        "not": {
-          "anyOf": [
-            {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "negotiated_type": {
+                "const": "percentage"
+              }
+            },
+            "required": [
+              "negotiated_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "basis",
+              "application"
+            ],
+            "not": {
+              "required": [
+                "rate_unit"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "rate_unit"
+            ],
+            "not": {
               "required": [
                 "basis"
               ]
-            },
-            {
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "not": {
+                  "properties": {
+                    "negotiated_type": {
+                      "const": "percentage"
+                    }
+                  },
+                  "required": [
+                    "negotiated_type"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "properties": {
+                    "rate_unit": {
+                      "const": "day"
+                    }
+                  },
+                  "required": [
+                    "rate_unit"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "not": {
               "required": [
                 "application"
               ]
             }
-          ]
+          }
         }
-      },
+      ],
       "additionalProperties": false
     },
     "payment_provision": {
@@ -202,49 +246,155 @@
         "trigger",
         "method"
       ],
-      "if": {
-        "anyOf": [
-          {
-            "properties": {
-              "trigger": {
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
                 "properties": {
-                  "measure": {
-                    "const": "estimated_cost"
+                  "trigger": {
+                    "properties": {
+                      "measure": {
+                        "const": "estimated_cost"
+                      }
+                    },
+                    "required": [
+                      "measure"
+                    ]
                   }
                 },
                 "required": [
-                  "measure"
+                  "trigger"
+                ]
+              },
+              {
+                "properties": {
+                  "method": {
+                    "properties": {
+                      "basis": {
+                        "const": "estimated_cost"
+                      }
+                    },
+                    "required": [
+                      "basis"
+                    ]
+                  }
+                },
+                "required": [
+                  "method"
                 ]
               }
-            },
-            "required": [
-              "trigger"
             ]
           },
-          {
-            "properties": {
-              "method": {
+          "then": {
+            "required": [
+              "cost_to_charge_ratios"
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
                 "properties": {
-                  "basis": {
-                    "const": "estimated_cost"
+                  "method": {
+                    "properties": {
+                      "rate_unit": {
+                        "const": "day"
+                      }
+                    },
+                    "required": [
+                      "rate_unit"
+                    ]
                   }
                 },
                 "required": [
-                  "basis"
+                  "method"
+                ]
+              },
+              {
+                "properties": {
+                  "trigger": {
+                    "properties": {
+                      "measure": {
+                        "const": "length_of_stay_days"
+                      }
+                    },
+                    "required": [
+                      "measure"
+                    ]
+                  }
+                },
+                "required": [
+                  "trigger"
                 ]
               }
-            },
-            "required": [
-              "method"
             ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "required": [
+                  "application"
+                ]
+              }
+            }
           }
-        ]
-      },
-      "then": {
-        "required": [
-          "cost_to_charge_ratios"
-        ]
-      },
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "method": {
+                    "properties": {
+                      "rate_unit": {
+                        "const": "day"
+                      }
+                    },
+                    "required": [
+                      "rate_unit"
+                    ]
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "trigger": {
+                      "properties": {
+                        "measure": {
+                          "const": "length_of_stay_days"
+                        }
+                      },
+                      "required": [
+                        "measure"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "trigger"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "not": {
+                  "required": [
+                    "application"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "capitation_arrangement": {
@@ -364,6 +514,35 @@
           "type": "number",
           "minimum": 0
         },
+        "rate_unit": {
+          "$ref": "#/$defs/rate_unit"
+        },
+        "unit_quantity": {
+          "description": "How much one negotiated_rate pays for, in unit_of_measure, greater than 0. Required when rate_unit is quantity, time or episode (a whole number for episode), or conversion_factor on an anesthesia scale; not allowed otherwise.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit_of_measure": {
+          "$ref": "#/$defs/unit_of_measure"
+        },
+        "relative_value_scale": {
+          "$ref": "#/$defs/relative_value_scale"
+        },
+        "unit_range": {
+          "$ref": "#/$defs/unit_range"
+        },
+        "episode_start": {
+          "$ref": "#/$defs/episode_start"
+        },
+        "excluded_codes": {
+          "description": "Codes billed during the visit, stay or episode that this rate does not cover; each is paid on its own rate. Allowed only when rate_unit is encounter, stay or episode.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/billing_code_scope"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "billing_class": {
           "$ref": "#/$defs/billing_class"
         },
@@ -397,12 +576,14 @@
         },
         "additional_information": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Free text explaining the rate. Required when rate_unit is episode (window, providers covered, exclusions, readmissions) and when relative_value_scale is plan (the scale). When one code has more than one price with the same negotiated_type, rate_unit, providers, billing class, setting, places of service, modifiers, unit_range and expiration date, each of those prices must say when it applies."
         }
       },
       "required": [
         "negotiated_type",
         "negotiated_rate",
+        "rate_unit",
         "billing_class",
         "setting",
         "expiration_date"
@@ -414,33 +595,489 @@
           "service_code_set_id"
         ]
       },
-      "if": {
-        "properties": {
-          "billing_class": {
-            "enum": [
-              "professional",
-              "both"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "billing_class": {
+                "enum": [
+                  "professional",
+                  "both"
+                ]
+              }
+            },
+            "required": [
+              "billing_class"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "service_code"
+                ]
+              },
+              {
+                "required": [
+                  "service_code_set_id"
+                ]
+              }
             ]
           }
         },
-        "required": [
-          "billing_class"
-        ]
-      },
-      "then": {
-        "anyOf": [
-          {
+        {
+          "if": {
+            "properties": {
+              "negotiated_type": {
+                "const": "percentage"
+              }
+            },
             "required": [
-              "service_code"
+              "negotiated_type"
             ]
           },
-          {
+          "then": {
+            "properties": {
+              "rate_unit": {
+                "enum": [
+                  "service",
+                  "encounter",
+                  "stay"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rate_unit": {
+                "const": "quantity"
+              }
+            },
             "required": [
-              "service_code_set_id"
+              "rate_unit"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit_quantity",
+              "unit_of_measure"
+            ],
+            "properties": {
+              "unit_of_measure": {
+                "enum": [
+                  "mcg",
+                  "mg",
+                  "g",
+                  "ml",
+                  "unit",
+                  "iu",
+                  "meq",
+                  "each",
+                  "mile",
+                  "cm2",
+                  "mci",
+                  "uci",
+                  "kcal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rate_unit": {
+                "const": "time"
+              }
+            },
+            "required": [
+              "rate_unit"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit_quantity",
+              "unit_of_measure"
+            ],
+            "properties": {
+              "unit_of_measure": {
+                "enum": [
+                  "minute",
+                  "hour",
+                  "day",
+                  "week",
+                  "month"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rate_unit": {
+                "const": "episode"
+              }
+            },
+            "required": [
+              "rate_unit"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit_quantity",
+              "unit_of_measure",
+              "episode_start",
+              "additional_information"
+            ],
+            "properties": {
+              "unit_of_measure": {
+                "enum": [
+                  "day",
+                  "week",
+                  "month"
+                ]
+              },
+              "unit_quantity": {
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "episode_start"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "rate_unit": {
+                    "const": "time"
+                  }
+                },
+                "required": [
+                  "rate_unit"
+                ]
+              },
+              {
+                "properties": {
+                  "unit_of_measure": {
+                    "const": "day"
+                  }
+                },
+                "required": [
+                  "unit_of_measure"
+                ]
+              },
+              {
+                "properties": {
+                  "unit_quantity": {
+                    "enum": [
+                      1
+                    ]
+                  }
+                },
+                "required": [
+                  "unit_quantity"
+                ]
+              }
+            ]
+          },
+          "then": false
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "rate_unit": {
+                    "const": "time"
+                  }
+                },
+                "required": [
+                  "rate_unit"
+                ]
+              },
+              {
+                "properties": {
+                  "unit_of_measure": {
+                    "const": "hour"
+                  }
+                },
+                "required": [
+                  "unit_of_measure"
+                ]
+              },
+              {
+                "properties": {
+                  "unit_quantity": {
+                    "enum": [
+                      24
+                    ]
+                  }
+                },
+                "required": [
+                  "unit_quantity"
+                ]
+              }
+            ]
+          },
+          "then": false
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "rate_unit": {
+                    "const": "time"
+                  }
+                },
+                "required": [
+                  "rate_unit"
+                ]
+              },
+              {
+                "properties": {
+                  "unit_of_measure": {
+                    "const": "minute"
+                  }
+                },
+                "required": [
+                  "unit_of_measure"
+                ]
+              },
+              {
+                "properties": {
+                  "unit_quantity": {
+                    "enum": [
+                      1440
+                    ]
+                  }
+                },
+                "required": [
+                  "unit_quantity"
+                ]
+              }
+            ]
+          },
+          "then": false
+        },
+        {
+          "if": {
+            "properties": {
+              "rate_unit": {
+                "const": "conversion_factor"
+              }
+            },
+            "required": [
+              "rate_unit"
+            ]
+          },
+          "then": {
+            "required": [
+              "relative_value_scale"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "relative_value_scale"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relative_value_scale": {
+                "enum": [
+                  "asa",
+                  "cms_anesthesia"
+                ]
+              }
+            },
+            "required": [
+              "relative_value_scale"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit_quantity",
+              "unit_of_measure"
+            ],
+            "properties": {
+              "unit_of_measure": {
+                "enum": [
+                  "minute",
+                  "hour"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relative_value_scale": {
+                "const": "plan"
+              }
+            },
+            "required": [
+              "relative_value_scale"
+            ]
+          },
+          "then": {
+            "required": [
+              "additional_information"
             ]
           }
-        ]
-      }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "rate_unit": {
+                    "enum": [
+                      "quantity",
+                      "time",
+                      "episode"
+                    ]
+                  }
+                },
+                "required": [
+                  "rate_unit"
+                ]
+              },
+              {
+                "properties": {
+                  "relative_value_scale": {
+                    "enum": [
+                      "asa",
+                      "cms_anesthesia"
+                    ]
+                  }
+                },
+                "required": [
+                  "relative_value_scale"
+                ]
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "unit_quantity"
+                  ]
+                },
+                {
+                  "required": [
+                    "unit_of_measure"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "rate_unit": {
+                  "enum": [
+                    "billing_unit",
+                    "time",
+                    "day"
+                  ]
+                }
+              },
+              "required": [
+                "rate_unit"
+              ]
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "unit_range"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "rate_unit": {
+                  "enum": [
+                    "encounter",
+                    "stay",
+                    "episode"
+                  ]
+                }
+              },
+              "required": [
+                "rate_unit"
+              ]
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "excluded_codes"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rate_unit": {
+                "const": "stay"
+              }
+            },
+            "required": [
+              "rate_unit"
+            ]
+          },
+          "then": {
+            "properties": {
+              "setting": {
+                "const": "inpatient"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "rate_unit": {
+                "const": "encounter"
+              }
+            },
+            "required": [
+              "rate_unit"
+            ]
+          },
+          "then": {
+            "properties": {
+              "setting": {
+                "const": "outpatient"
+              }
+            }
+          }
+        }
+      ]
     },
     "negotiated_rate_detail": {
       "type": "object",
@@ -524,28 +1161,191 @@
         "description",
         "negotiated_rates"
       ],
-      "if": {
-        "properties": {
-          "negotiation_arrangement": {
-            "const": "bundle"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "negotiation_arrangement": {
+                "const": "bundle"
+              }
+            },
+            "required": [
+              "negotiation_arrangement"
+            ]
+          },
+          "then": {
+            "required": [
+              "bundled_codes"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "bundled_codes"
+              ]
+            },
+            "properties": {
+              "negotiated_rates": {
+                "items": {
+                  "properties": {
+                    "negotiated_prices": {
+                      "items": {
+                        "properties": {
+                          "rate_unit": {
+                            "not": {
+                              "const": "episode"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
-        "required": [
-          "negotiation_arrangement"
-        ]
-      },
-      "then": {
-        "required": [
-          "bundled_codes"
-        ]
-      },
-      "else": {
-        "not": {
-          "required": [
-            "bundled_codes"
-          ]
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "billing_code_type": {
+                  "const": "MS-DRG"
+                }
+              },
+              "required": [
+                "billing_code_type"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "negotiated_rates": {
+                "items": {
+                  "properties": {
+                    "negotiated_prices": {
+                      "items": {
+                        "properties": {
+                          "relative_value_scale": {
+                            "not": {
+                              "const": "MS-DRG"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "billing_code_type": {
+                  "const": "APR-DRG"
+                }
+              },
+              "required": [
+                "billing_code_type"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "negotiated_rates": {
+                "items": {
+                  "properties": {
+                    "negotiated_prices": {
+                      "items": {
+                        "properties": {
+                          "relative_value_scale": {
+                            "not": {
+                              "const": "APR-DRG"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "billing_code_type": {
+                  "const": "APC"
+                }
+              },
+              "required": [
+                "billing_code_type"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "negotiated_rates": {
+                "items": {
+                  "properties": {
+                    "negotiated_prices": {
+                      "items": {
+                        "properties": {
+                          "relative_value_scale": {
+                            "not": {
+                              "const": "APC"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "billing_code_type": {
+                  "const": "EAPG"
+                }
+              },
+              "required": [
+                "billing_code_type"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "negotiated_rates": {
+                "items": {
+                  "properties": {
+                    "negotiated_prices": {
+                      "items": {
+                        "properties": {
+                          "relative_value_scale": {
+                            "not": {
+                              "const": "EAPG"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
-      },
+      ],
       "additionalProperties": false
     },
     "service_code_set": {
@@ -825,14 +1625,99 @@
       ]
     },
     "negotiated_type": {
-      "description": "How a rate was determined. Used by negotiated_price and by the method of a payment provision.",
+      "description": "How a rate was determined. Used by negotiated_price and by the method of a payment provision. What the rate pays for (per day, per unit, per stay) is rate_unit, not negotiated_type.",
       "enum": [
         "negotiated",
         "derived",
         "fee schedule",
-        "percentage",
-        "per diem"
+        "percentage"
       ]
+    },
+    "rate_unit": {
+      "description": "What one negotiated_rate pays for. 'service': once per service, however many units are billed. 'billing_unit': per unit as the billing code defines it (for a code whose descriptor states no unit, per unit reported on the claim line), times the units billed. 'quantity': per unit_quantity of unit_of_measure, an amount other than the code's own unit. 'time': per unit_quantity of unit_of_measure, a length of time or a calendar period other than the code's own unit. 'conversion_factor': per relative value unit or relative weight on relative_value_scale. 'day': per calendar day of care. 'stay': per inpatient stay. 'encounter': per outpatient visit, covering every item billed for the visit except excluded_codes. 'episode': per episode of care spanning a stated window after episode_start, on a bundle item.",
+      "enum": [
+        "service",
+        "billing_unit",
+        "quantity",
+        "time",
+        "conversion_factor",
+        "day",
+        "stay",
+        "encounter",
+        "episode"
+      ]
+    },
+    "provision_rate_unit": {
+      "description": "What one dollar rate in a payment provision pays for: one payment for the case the provision governs ('service', 'stay' or 'encounter'), or one payment per calendar day ('day').",
+      "enum": [
+        "service",
+        "day",
+        "stay",
+        "encounter"
+      ]
+    },
+    "unit_of_measure": {
+      "description": "The measure unit_quantity is stated in. Time: minute, hour, day (calendar day), week, month (calendar month). Amount: mcg (microgram), mg (milligram), g (gram), ml (milliliter), unit (a dosing unit defined for the product), iu (international unit), meq (milliequivalent), each (one item, such as a vial, tablet or package), mile (statute mile), cm2 (square centimeter), mci (millicurie), uci (microcurie), kcal (kilocalorie).",
+      "enum": [
+        "minute",
+        "hour",
+        "day",
+        "week",
+        "month",
+        "mcg",
+        "mg",
+        "g",
+        "ml",
+        "unit",
+        "iu",
+        "meq",
+        "each",
+        "mile",
+        "cm2",
+        "mci",
+        "uci",
+        "kcal"
+      ]
+    },
+    "relative_value_scale": {
+      "description": "The units a conversion_factor rate multiplies. 'asa': American Society of Anesthesiologists Relative Value Guide base units for the code, plus one time unit for each unit_quantity unit_of_measure of anesthesia time, plus modifying units. 'cms_anesthesia': the same, with Medicare anesthesia base units. 'rbrvs': Medicare physician fee schedule relative value units for the code and place of service. 'MS-DRG', 'APR-DRG', 'APC', 'EAPG': the relative weight of the item's group under that system, in the version named by billing_code_type_version. 'plan': a scale the plan defines, described in additional_information.",
+      "enum": [
+        "asa",
+        "cms_anesthesia",
+        "rbrvs",
+        "MS-DRG",
+        "APR-DRG",
+        "APC",
+        "EAPG",
+        "plan"
+      ]
+    },
+    "episode_start": {
+      "description": "The event that starts an episode window: the admission, the discharge, the index procedure, or the first visit.",
+      "enum": [
+        "admission",
+        "discharge",
+        "procedure",
+        "first_visit"
+      ]
+    },
+    "unit_range": {
+      "type": "object",
+      "description": "The units of rate_unit this price applies to, counted from 1: days of the stay for 'day', units billed on the claim line for 'billing_unit', and periods since the first for 'time' (for example rental months). start and end are inclusive, end is not before start, and tiers for one code must not overlap. Omit end for every unit from start on.",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "additionalProperties": false
     },
     "threshold_measure": {
       "description": "The quantity a payment provision's trigger is compared against. Kept separate from payment_basis because a trigger can be a count of days, while a rate is always applied to a dollar quantity.",
