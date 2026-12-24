@@ -39,6 +39,32 @@
           "description": "In-network negotiated rates for the ACME Choice PPO network, Q2 2027",
           "location": "https://mrf.acmehealth.example/2027-04/NET-CHOICE-PPO/in-network-rates.json"
         }
+      ],
+      "prescription_drug_files": [
+        {
+          "benefit": "medical",
+          "description": "Prescription drug prices for drugs covered under the medical benefit, ACME Choice PPO network",
+          "location": "https://mrf.acmehealth.example/rx/NET-CHOICE-PPO/prescription-drugs-medical.json"
+        }
+      ]
+    },
+    {
+      "network": {
+        "network_id": "NET-CHOICE-RX",
+        "network_name": [
+          "ACME Choice Pharmacy Network"
+        ]
+      },
+      "negotiated_by": {
+        "name": "ACME Health Plan, Inc.",
+        "arrangement": "own"
+      },
+      "prescription_drug_files": [
+        {
+          "benefit": "pharmacy",
+          "description": "Prescription drug prices for drugs covered under the pharmacy benefit, ACME Choice Pharmacy Network",
+          "location": "https://mrf.acmehealth.example/rx/NET-CHOICE-RX/prescription-drugs-pharmacy.json"
+        }
       ]
     },
     {
@@ -121,6 +147,10 @@
         {
           "network_id": "NET-CHOICE-PPO",
           "precedence": 2
+        },
+        {
+          "network_id": "NET-CHOICE-RX",
+          "precedence": 3
         }
       ]
     },
@@ -252,4 +282,3 @@
     }
   }
 }
-
